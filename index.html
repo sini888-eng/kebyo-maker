@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>仮病メーカー｜シチュエーション別・ちょうどいい嘘</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#181c23; --ink:#f2f4f7; --sub:#9aa3b2;
+    --accent:#ff6b6b; --accent2:#4dd4ac; --line:#262b34;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    line-height:1.7; min-height:100dvh; padding:20px 16px 60px;
+  }
+  .wrap{max-width:440px;margin:0 auto}
+  header{text-align:center;padding:14px 0 16px}
+  h1{font-size:25px;letter-spacing:.02em}
+  h1 .em{color:var(--accent)}
+  .lead{color:var(--sub);font-size:13px;margin-top:6px}
+
+  .field{margin-top:6px}
+  .field label{display:block;font-size:12px;color:var(--sub);margin:0 2px 7px}
+  .input{
+    width:100%;border:1px solid var(--line);background:#11151c;color:var(--ink);
+    border-radius:12px;padding:13px 14px;font-size:15px;
+  }
+  .input:focus{outline:none;border-color:var(--accent2)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .chip{
+    border:1px solid var(--line);background:#141821;color:var(--sub);
+    border-radius:99px;padding:6px 12px;font-size:12.5px;cursor:pointer;
+  }
+  .chip:active{background:#1c2330}
+
+  .gen{
+    width:100%;border:0;border-radius:16px;padding:17px;margin-top:14px;
+    background:linear-gradient(135deg,#ff6b6b,#ff9a6b);
+    color:#1a1118;font-size:17px;font-weight:800;letter-spacing:.04em;
+    box-shadow:0 8px 24px rgba(255,107,107,.28);cursor:pointer;
+    transition:transform .08s ease, box-shadow .2s;
+  }
+  .gen:active{transform:translateY(2px) scale(.99);box-shadow:0 4px 12px rgba(255,107,107,.2)}
+
+  .result{margin-top:18px;display:none}
+  .result.show{display:block;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .scene{
+    text-align:center;font-size:12.5px;color:var(--accent2);font-weight:700;
+    margin-bottom:12px;letter-spacing:.03em;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 16px 14px;margin-bottom:12px;
+  }
+  .label{
+    display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+    color:var(--accent2);letter-spacing:.08em;margin-bottom:8px;text-transform:uppercase;
+  }
+  .body{font-size:15.5px}
+  .msg{
+    white-space:pre-wrap;background:#11151c;border:1px dashed var(--line);
+    border-radius:10px;padding:12px;font-size:14.5px;color:#e7eaf0;
+  }
+  .meter-wrap{display:flex;align-items:center;gap:10px;margin-top:4px}
+  .meter{flex:1;height:10px;background:#11151c;border-radius:99px;overflow:hidden}
+  .meter > i{display:block;height:100%;border-radius:99px;width:0;transition:width .5s ease;
+    background:linear-gradient(90deg,#4dd4ac,#ffd166,#ff6b6b)}
+  .risk{font-size:13px;font-weight:800;min-width:74px;text-align:right}
+  .tips li{font-size:14px;margin-left:18px;color:#d6dae2}
+  .copy{
+    margin-top:8px;width:100%;border:1px solid var(--line);background:transparent;
+    color:var(--sub);border-radius:10px;padding:9px;font-size:13px;cursor:pointer;
+  }
+  .copy:active{background:#11151c}
+  .copy.ok{color:var(--accent2);border-color:var(--accent2)}
+  footer{margin-top:26px;text-align:center;color:var(--sub);font-size:11.5px;line-height:1.6}
+  .again{margin-top:6px;color:var(--accent);font-size:13px;text-align:center;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>仮病<span class="em">メーカー</span></h1>
+    <p class="lead">どんな状況を抜けたい？ 入力すると、それに合わせた<br>「ちょうどいい嘘」一式を作ります。</p>
+  </header>
+
+  <div class="field">
+    <label for="sit">抜けたいシチュエーションを入力</label>
+    <input class="input" id="sit" type="text" placeholder="例：明日の会社の朝会／大学のゼミ／デートの約束…">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <button class="gen" id="gen">🤒 この状況用の仮病を作る</button>
+
+  <div class="result" id="result">
+    <div class="scene" id="scene"></div>
+
+    <div class="card">
+      <span class="label">▼ おすすめの症状</span>
+      <div class="body" id="symptom"></div>
+    </div>
+
+    <div class="card">
+      <span class="label" id="msgLabel">▼ 相手に送る文面</span>
+      <div class="msg" id="message"></div>
+      <button class="copy" id="copy">📋 文面をコピー</button>
+    </div>
+
+    <div class="card">
+      <span class="label">▼ バレ危険度</span>
+      <div class="meter-wrap">
+        <div class="meter"><i id="meterBar"></i></div>
+        <span class="risk" id="riskText"></span>
+      </div>
+      <div class="body" id="riskNote" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <span class="label">▼ 演技のコツ</span>
+      <ul class="tips" id="tips"></ul>
+    </div>
+
+    <div class="again" id="again">↻ 同じ状況でもう一回ひく</div>
+  </div>
+
+  <footer>
+    ※ これはネタアプリです。仮病の乱用は信用を失います。<br>
+    本当にしんどい時は、ちゃんと休んでくださいね。
+  </footer>
+</div>
+
+<script>
+/* シーン定義：キーワードで相手・トーンを切り替える（全部クライアント側・無料） */
+const scenes = [
+  { key:"work", name:"仕事・会社",
+    kw:["仕事","会社","出社","勤務","上司","出勤","業務","オフィス","リモート","朝会","ミーティング","商談","出張"],
+    to:"上司", greet:"お疲れさまです。", honor:"polite",
+    close:["本日はお休みをいただけますでしょうか。","誠に勝手ながら、お休みさせていただきたくご連絡しました。","ご迷惑をおかけしますが、本日休ませてください。"] },
+  { key:"school", name:"学校・授業",
+    kw:["学校","授業","大学","ゼミ","講義","先生","教授","テスト","試験","出席","部活","レポート"],
+    to:"先生", greet:"おはようございます。", honor:"polite",
+    close:["本日の授業を欠席させていただきたくご連絡しました。","ご迷惑をおかけしますが、本日はお休みさせてください。","本日は欠席いたします。よろしくお願いいたします。"] },
+  { key:"parttime", name:"バイト・シフト",
+    kw:["バイト","アルバイト","シフト","店長","パート","勤務先","ホール","キッチン","レジ"],
+    to:"店長", greet:"お疲れさまです。", honor:"polite",
+    close:["本日のシフトをお休みさせていただけないでしょうか。","急で申し訳ありませんが、本日休ませてください。","ご迷惑をおかけします。本日のシフトを外していただけると助かります。"] },
+  { key:"date", name:"デート・恋人の約束",
+    kw:["デート","恋人","彼氏","彼女","約束","会う","二人","パートナー"],
+    to:"恋人", greet:"ごめんね、急なんだけど…", honor:"soft",
+    close:["今日は会うの、また今度にしてもらえると助かる…！","ちゃんと治してまた埋め合わせするから、ごめんね。","せっかく約束してたのに本当にごめん…！"] },
+  { key:"party", name:"飲み会・誘い",
+    kw:["飲み会","合コン","誘い","集まり","飲み","パーティ","二次会","コンパ","遊び","イベント"],
+    to:"友人", greet:"ごめん！急で申し訳ないんだけど、", honor:"casual",
+    close:["今日はちょっと行けなさそう…また誘って！","無理しないで休むことにする。楽しんできて〜","次は絶対行くから、今日はごめん！"] },
+  { key:"family", name:"家族・親戚の集まり",
+    kw:["家族","親戚","法事","帰省","実家","集まり","親","お盆","正月"],
+    to:"家族", greet:"連絡ごめんね。", honor:"soft",
+    close:["今日は行くのが難しそう…ごめんね。","落ち着いたら顔出すから、今日は休ませて。","無理せず家で休むことにするね。"] },
+  { key:"lesson", name:"習い事・ジム・レッスン",
+    kw:["習い事","ジム","レッスン","教室","ヨガ","ピアノ","英会話","スクール","稽古","練習"],
+    to:"先生", greet:"お世話になっております。", honor:"polite",
+    close:["本日のレッスンをお休みさせていただけますでしょうか。","急で申し訳ありませんが、本日はお休みします。","また次回よろしくお願いいたします。"] },
+  { key:"interview", name:"面接・説明会・面談",
+    kw:["面接","説明会","面談","選考","会社説明","インターン","採用"],
+    to:"担当者", greet:"お世話になっております。◯◯と申します。", honor:"polite",
+    close:["大変恐縮ですが、本日の面接の日程を再調整いただけますでしょうか。","急な体調不良で誠に申し訳ございません。改めて日程のご相談をさせてください。","ご迷惑をおかけし申し訳ございません。何卒よろしくお願いいたします。"] }
+];
+
+/* 症状（どのシーンでも使える“盛りすぎない”ネタ） */
+const symptoms = [
+  {short:"微熱とだるさ", full:"微熱（37.4℃くらい）とだるさ", note:"高熱は『病院行け』になりがち。微熱が最強。", risk:1},
+  {short:"胃腸の不調", full:"吐き気と腹痛（胃腸の不調）", note:"うつる心配がなく、見た目の証明も不要。", risk:1},
+  {short:"偏頭痛", full:"偏頭痛で光やスマホ画面がつらい状態", note:"画面NGの理由になる。連絡が遅れる言い訳にもなる。", risk:2},
+  {short:"めまい・立ちくらみ", full:"立ちくらみとめまい", note:"原因不明系は深掘りされにくい。", risk:2},
+  {short:"喉の腫れ・声枯れ", full:"喉の腫れと声枯れ", note:"電話なら『声』で演出できる物理証拠つき。", risk:2},
+  {short:"お腹を下している", full:"朝から続く腹痛と下痢", note:"誰も詳細を聞きたがらない。質問を封じる盾。", risk:1},
+  {short:"軽いぎっくり腰", full:"腰を痛めて動くのがつらい状態", note:"動けない理由が明確。回復演技を忘れずに。", risk:3},
+  {short:"蕁麻疹", full:"原因不明の蕁麻疹", note:"『病院で診てもらう』で追及が止まる。", risk:2},
+  {short:"歯の激痛", full:"親知らずが急に痛み出して", note:"歯医者に行く口実つき。半日で復活しても自然。", risk:1},
+  {short:"生理痛がひどい", full:"生理痛がひどく動けない状態", note:"相手によっては深掘りされない最強の盾。", risk:1},
+  {short:"目のものもらい", full:"目が腫れて開けづらい（ものもらい）", note:"画面作業NGの理由になる。見た目も作りやすい。", risk:2},
+  {short:"寝違え", full:"首を寝違えて動かせない状態", note:"翌日けろっと治っても不自然じゃない。", risk:1},
+  {short:"発熱外来待ち", full:"熱っぽくて、念のため発熱外来を予約した状態", note:"『結果が出るまで』で1日まるごと確保できる。", risk:2},
+  {short:"食あたり", full:"昨夜の食事で食あたりしたみたいで", note:"原因が自分の外にあるので同情されやすい。", risk:1}
+];
+const stories = [
+  "昨夜から体調を崩してしまって",
+  "朝起きたら急に具合が悪くなって",
+  "昨日の夜から少しずつ悪化していて",
+  "明け方から症状が出てしまって",
+  "起きたら起き上がるのもつらい感じで",
+  "数日前から無理が続いていたのか",
+  "昨日まで平気だったのに急に"
+];
+const tipsBank = [
+  ["連絡は『始業/集合の少し前』に。早すぎても遅すぎても不自然。","治った報告は翌日まで我慢。即日元気はバレる。"],
+  ["声は『少し低く・ゆっくり』。元気な声がいちばんの敵。","SNSの更新は今日だけ封印。位置情報にも注意。"],
+  ["盛らない。症状はひとつに絞るほどリアル。","『念のため病院に行く』で深掘り質問を遮断。"],
+  ["既読をつけるのは遅め。すぐ返すと元気に見える。","回復後は『ご心配おかけしました』を一言。印象が残る。"],
+  ["写真や証拠を求められても慌てない。『今は休みます』で押す。","前回と同じ言い訳になってないか確認を。連投は厳禁。"]
+];
+const riskLevels = [
+  {max:1, v:22, t:"低（安全）", note:"自然で疑われにくい。落ち着いていけば大丈夫。"},
+  {max:2, v:48, t:"中（注意）", note:"使いどころ次第。最近休みが多いなら見送り推奨。"},
+  {max:9, v:74, t:"やや高", note:"相手が鋭いタイプなら危険。回復演技と証拠対策を。"}
+];
+
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function detectScene(text){
+  const t = (text||"").toLowerCase();
+  for(const s of scenes){ if(s.kw.some(k=>t.includes(k.toLowerCase()))) return s; }
+  return scenes[0]; // 不明なら仕事プロフィールにフォールバック
+}
+
+function buildMessage(scene, sym, story){
+  const close = pick(scene.close);
+  if(scene.honor==="polite"){
+    return `${scene.greet}${story}、${sym.full}が出ています。\n${close}`;
+  } else if(scene.honor==="soft"){
+    return `${scene.greet}${story}、${sym.short}がひどくて…。\n${close}`;
+  } else { // casual
+    return `${scene.greet}${story}${sym.short}がやばくて…。\n${close}`;
+  }
+}
+
+function generate(){
+  const input = document.getElementById("sit").value.trim();
+  const scene = detectScene(input);
+  const sym = pick(symptoms);
+  const story = pick(stories);
+  const tipSet = pick(tipsBank);
+  const risk = riskLevels.find(r => sym.risk <= r.max);
+
+  document.getElementById("scene").textContent =
+    "🎯 シーン判定：" + scene.name + "（相手＝" + scene.to + "）";
+
+  document.getElementById("symptom").textContent = sym.full + "  ── " + sym.note;
+
+  document.getElementById("msgLabel").textContent = "▼ " + scene.to + "に送る文面";
+  document.getElementById("message").textContent = buildMessage(scene, sym, story);
+
+  document.getElementById("meterBar").style.width = "0%";
+  setTimeout(()=>{ document.getElementById("meterBar").style.width = risk.v + "%"; }, 30);
+  document.getElementById("riskText").textContent = risk.t;
+  document.getElementById("riskNote").textContent = risk.note;
+
+  const ul = document.getElementById("tips");
+  ul.innerHTML = "";
+  tipSet.forEach(t => { const li=document.createElement("li"); li.textContent=t; ul.appendChild(li); });
+
+  const r = document.getElementById("result");
+  r.classList.add("show");
+  const c = document.getElementById("copy");
+  c.classList.remove("ok"); c.textContent = "📋 文面をコピー";
+}
+
+/* プリセットのチップ（タップで入力を埋める） */
+const presets = ["会社","大学・ゼミ","バイトのシフト","デートの約束","飲み会","家族の集まり"];
+const chipBox = document.getElementById("chips");
+presets.forEach(p=>{
+  const b=document.createElement("div"); b.className="chip"; b.textContent=p;
+  b.addEventListener("click",()=>{ document.getElementById("sit").value=p; generate(); });
+  chipBox.appendChild(b);
+});
+
+document.getElementById("gen").addEventListener("click", generate);
+document.getElementById("again").addEventListener("click", generate);
+document.getElementById("sit").addEventListener("keydown", e=>{ if(e.key==="Enter") generate(); });
+document.getElementById("copy").addEventListener("click", function(){
+  const t = document.getElementById("message").textContent;
+  navigator.clipboard?.writeText(t).then(()=>{
+    this.classList.add("ok"); this.textContent = "✓ コピーしました";
+  }).catch(()=>{ this.textContent="長押しでコピーしてね"; });
+});
+</script>
+</body>
+</html>
